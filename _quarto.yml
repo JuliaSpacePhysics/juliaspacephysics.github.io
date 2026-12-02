@@ -5,7 +5,10 @@ website:
   title: "JuliaSpacePhysics"
   site-url: https://juliaspacephysics.github.io
   site-path: "/"
+  favicon: assets/logo.svg
   navbar:
+    logo: assets/logo.svg
+    logo-alt: "JuliaSpacePhysics logo"
     left:
       - href: index.qmd
         text: Home

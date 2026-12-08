@@ -38,14 +38,13 @@ using CDAWeb
 t0 = "2024-01-02"
 t1 = "2024-01-03"
 
-ace_velocity = get_data("AC_H0_SWE", t0, t1)["V_GSE"]
+ace_velocity = getdata(cda"AC_H0_SWE/V_GSE", t0, t1)
 ```
 
 We can also load high-resolution OMNI data which provides solar wind parameters propagated to the Earth's bow shock:
 
 ```{julia}
-omni_dataset = get_data("OMNI_HRO_1MIN", t0, t1; clip=true)
-omni_pressure = omni_dataset["Pressure"]
+omni_pressure = getdata(cda"OMNI_HRO_1MIN/Pressure", t0, t1)
 ```
 
 ## Visualizing the Data
@@ -81,7 +80,7 @@ Pkg.add(["PlanetaryMagneticFields", "TsyganenkoModels", "SpaceDataModel", "Dimen
 
 ### Earth Magnetosphere: Tsyganenko Models
 
-Let's fetch MMS1 spacecraft data, then calculate the magnetic field along the trajectory using the Tsyganenko-IGRF combined model `TsyIGRF` provided by [`TsyganenkoModels.jl`](https://juliaspacephysics.github.io/TsyganenkoModels.jl/dev/):
+Let's fetch MMS1 spacecraft data, then calculate the magnetic field along the trajectory by combining the external T89 model with the internal IGRF field, both provided by [`TsyganenkoModels.jl`](https://juliaspacephysics.github.io/TsyganenkoModels.jl/dev/):
 
 ```{julia}
 using TsyganenkoModels
@@ -89,18 +88,19 @@ using CDAWeb, DimensionalData
 using SpacePhysicsMakie, CairoMakie
 using SpaceDataModel
 
-dataset = CDAWeb.get_data("MMS1_MEC_SRVY_L2_EPHT89Q", "2015-10-16", "2015-10-17")
+dataset = getdata(cda"MMS1_MEC_SRVY_L2_EPHT89Q", "2015-10-16", "2015-10-17")
 r = dataset["mms1_mec_r_gsm"] |> DimArray
 v = dataset["mms1_mec_v_gsm"] |> DimArray
 tplot([r, v])
 ```
 
 ```{julia}
-model = TsyIGRF()
+model = T89(3) + IGRF()
 
+B = model(r ./ 6371.2; from=GSM)  # km → Earth radii
 Bgsm = setmeta(
-    model(r; scale=1 / 6371.2),
-    "LABLAXIS" => "mms1_mec_r_gsm_bt89", "UNITS" => "nT", "LABL_PTR_1" => ["Bx", "By", "Bz"],
+    set(B, X => ["Bx", "By", "Bz"]),
+    "LABLAXIS" => "mms1_mec_r_gsm_bt89", "UNITS" => "nT",
 )
 tplot([r, v, Bgsm])
 ```
@@ -113,7 +113,7 @@ The [`PlanetaryMagneticFields.jl`](https://juliaspacephysics.github.io/Planetary
 using PlanetaryMagneticFields
 using GeoMakie
 
-model = JRM09() # Load Jupiter's JRM09 model
+model = load_model("jrm09") # Load Jupiter's JRM09 model
 
 plot_fieldmap(model;
     r=1.0,

@@ -5,3 +5,13 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+  # Pages are frozen (`freeze: auto`), so CI does not execute tutorials on these PRs: re-render locally before merging.
+  - package-ecosystem: "julia"
+    directories:
+      - "/"
+      - "/tutorials/*"
+    schedule:
+      interval: "weekly"
+    groups:
+      julia:
+        patterns: ["*"]

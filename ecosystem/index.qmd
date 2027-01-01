@@ -1,159 +1,132 @@
 ---
-title: "Ecosystem"
-search: false
+title: Packages
+subtitle: Julia packages for space physics, by task and region
+code-tools: false
 listing:
-  - id: libraries
+  - id: list-core
     contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
+    template: rows.ejs
     include:
-      category: main
-  - id: libraries-data
+      category: core
+  - id: list-data
     contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
+    template: rows.ejs
     include:
       category: data
-  - id: libraries-analysis
+  - id: list-mission
     contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
-    include:
-      category: analysis
-  - id: libraries-helio
-    contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
-    include:
-      category: helio
-  - id: libraries-itm
-    contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
-    include:
-      category: itm
-  - id: libraries-magnetosphere
-    contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
-    include:
-      category: magnetosphere
-  - id: libraries-mission
-    contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
+    template: rows.ejs
     include:
       category: mission
-  - id: libraries-simulation
+  - id: list-fields
     contents: main.yml
-    template: table.ejs
-    fields: [name, api, github, description, category]
+    template: rows.ejs
+    include:
+      category: fields
+  - id: list-analysis
+    contents: main.yml
+    template: rows.ejs
+    include:
+      category: analysis
+  - id: list-simulation
+    contents: main.yml
+    template: rows.ejs
     include:
       category: simulation
-include-in-header:
-  - text: |
-      <style>
-        /* links */
-        a { text-decoration: none; }
-        a:hover { text-decoration: underline; }
-      </style>
-
-      <style>
-        /* responsive wrapper */
-        .table-responsive {
-          overflow-x: auto;
-          margin-bottom: 1rem;
-        }
-
-        /* default (light-mode) table styling */
-        .packages-table {
-          width: 100%;
-          border-collapse: collapse;
-          background-color: #ffffff;
-          color: #212529;
-        }
-        .packages-table th,
-        .packages-table td {
-          padding: 0.75rem 1rem;
-          text-align: left;
-          border-bottom: 1px solid #eee;
-        }
-        .packages-table thead {
-          background-color: #f8f8f8;
-        }
-        .packages-table tbody tr:nth-child(odd) {
-          background-color: #fafafa;
-        }
-        .packages-table tbody tr:hover {
-          background-color: #eef9ff;
-        }
-        .packages-table th {
-          font-weight: 600;
-        }
-
-        /* deprecated badge */
-        .badge.deprecated {
-          display: inline-block;
-          margin-left: 0.5em;
-          padding: 0.2em 0.4em;
-          font-size: 0.75em;
-          font-weight: 600;
-          color: #721c24;
-          background-color: #f8d7da;
-          border-radius: 0.2em;
-        }
-      </style>
 ---
 
-This page lists all the packages that are part of or closely related to the [JuliaSpacePhysics](https://github.com/JuliaSpacePhysics), and provides links to their respective API documentation pages and GitHub repositories.
+Names link to the documentation. Most packages are registered: `using Pkg; Pkg.add("CDAWeb")`.
 
-## Core Libraries
+```{=html}
+<div class="pkg-controls">
+  <input class="find" type="search" id="find" placeholder="Find a package, e.g. Tsyganenko" aria-label="Find a package">
+  <div class="region-filters" role="group" aria-label="Filter by region">
+    <button type="button" data-region="" aria-pressed="true">All</button>
+    <button type="button" data-region="helio" aria-pressed="false">Heliosphere</button>
+    <button type="button" data-region="magnetosphere" aria-pressed="false">Magnetosphere</button>
+    <button type="button" data-region="itm" aria-pressed="false">Ionosphere &amp; ITM</button>
+    <button type="button" data-region="planets" aria-pressed="false">Planets</button>
+  </div>
+</div>
+<p id="none" hidden>No package matches.</p>
+<script type="module">
+  const input = document.querySelector("#find");
+  const buttons = [...document.querySelectorAll(".region-filters button")];
+  const rows = [...document.querySelectorAll(".rows li")];
+  const sections = [...document.querySelectorAll("main section.level2")].filter((s) => s.querySelector(".rows"));
+  const hashMap = { heliosphere: "helio", helio: "helio", magnetosphere: "magnetosphere", "ionosphere-and-upper-atmosphere": "itm", itm: "itm", planets: "planets" };
 
-::: {#libraries}
+  const readRegion = () => {
+    const q = new URLSearchParams(location.search).get("region") || hashMap[location.hash.slice(1)] || "";
+    return buttons.some((b) => b.dataset.region === q) ? q : "";
+  };
+  let region = readRegion();
+
+  const apply = () => {
+    const q = input.value.trim().toLowerCase();
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.region === region));
+    for (const r of rows) {
+      const regions = (r.dataset.regions || "").split(" ").filter(Boolean);
+      const matchRegion = !region || regions.includes(region);
+      const matchQuery = !q || r.textContent.toLowerCase().includes(q);
+      r.hidden = !(matchRegion && matchQuery);
+    }
+    for (const s of sections) s.hidden = (q !== "" || region !== "") && !s.querySelector(".rows li:not([hidden])");
+    document.querySelector("#none").hidden = rows.some((r) => !r.hidden);
+  };
+
+  input.addEventListener("input", apply);
+  window.addEventListener("hashchange", () => { region = readRegion(); apply(); });
+  for (const b of buttons) {
+    b.addEventListener("click", () => {
+      region = (b.dataset.region && b.dataset.region === region) ? "" : b.dataset.region;
+      const url = new URL(location.href);
+      url.hash = "";
+      if (region) url.searchParams.set("region", region);
+      else url.searchParams.delete("region");
+      history.replaceState(null, "", url);
+      apply();
+    });
+  }
+  apply();
+</script>
+```
+
+## Start here {#core}
+
+::: {#list-core}
 :::
 
-## Data Access
+## Data access {#data-access}
 
-::: {#libraries-data}
+::: {#list-data}
 :::
 
-## Heliosphere
+## Mission data {#mission-data}
 
-::: {#libraries-helio}
+::: {#list-mission}
 :::
 
-## Magnetosphere
+## Coordinates and field models {#coordinates-and-field-models}
 
-::: {#libraries-magnetosphere}
+::: {#list-fields}
 :::
 
-## Ionosphere, Thermosphere and Mesosphere
+## Analysis {#analysis}
 
-::: {#libraries-itm}
+::: {#list-analysis}
 :::
 
-## Mission-specific
+## Simulation {#simulation}
 
-::: {#libraries-mission}
-:::
-
-## General Analysis
-
-::: {#libraries-analysis}
-:::
-
-## Simulation
-
-::: {#libraries-simulation}
+::: {#list-simulation}
 :::
 
 ## Elsewhere
 
-- [JuliaAstro Ecosystem](https://juliaastro.org/home/ecosystem/) for astronomy and astrophysics packages
-- [JuliaPlasma Ecosystem](https://juliaplasma.github.io/) for plasma physics modeliing
-- [JuliaSpace](https://github.com/JuliaSpace) for satellite analysis
-- [Epicycle](https://genastro.github.io/Epicycle/Epicycle/dev/) for space mission analysis and design
-- [JuliaFusion](https://github.com/jwscook?org=JuliaFusion)
-- [Julia Space Mission Design](https://github.com/JuliaSpaceMissionDesign) for space mission analysis and design
-- [Project Torrey Pines](https://github.com/ProjectTorreyPines) : FUsion Synthesis Engine
-- [WISTELL](https://gitlab.com/wistell): Physics packages from the Wisconsin Center for Plasma Theory and Computation focused on stellarator physics and optimization
+- [JuliaAstro](https://juliaastro.org/home/ecosystem/): astronomy and astrophysics
+- [JuliaPlasma](https://juliaplasma.github.io/): plasma physics
+- [JuliaVlasov](https://github.com/JuliaVlasov): kinetic solvers
+- [JuliaSpace](https://github.com/JuliaSpace): satellites and orbits
+- [Julia Space Mission Design](https://github.com/JuliaSpaceMissionDesign) and [Epicycle](https://genastro.github.io/Epicycle/Epicycle/dev/): mission analysis and design
+- [Project Torrey Pines](https://github.com/ProjectTorreyPines), [JuliaFusion](https://github.com/jwscook?org=JuliaFusion) and [WISTELL](https://gitlab.com/wistell): fusion

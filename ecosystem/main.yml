@@ -2,67 +2,74 @@
   api: https://juliaspacephysics.github.io/SPEDAS.jl
   github: https://github.com/JuliaSpacePhysics/SPEDAS.jl
   description: Julia-based Space Physics Environment Data Analysis Software
-  category: main
+  category: core
 
 - name: SpaceDataModel.jl
   api: https://juliaspacephysics.github.io/SpaceDataModel.jl
   github: https://github.com/JuliaSpacePhysics/SpaceDataModel.jl
   description: A flexible data model for handling space/heliospheric science data
-  category: main
+  category: core
 
 - name: SpacePhysicsMakie.jl
-  api: ""
+  api: https://juliaspacephysics.github.io/SpacePhysicsMakie.jl/dev/
   github: https://github.com/JuliaSpacePhysics/SpacePhysicsMakie.jl
   description: Space physics plotting utilities built on Makie.jl
-  category: main
+  category: core
 
 - name: GeoCotrans.jl
   api: https://juliaspacephysics.github.io/GeoCotrans.jl
   github: https://github.com/JuliaSpacePhysics/GeoCotrans.jl
-  description: Coordinate transformations between common geocentric systems
-  category: main
+  description: "Transformations between geocentric coordinate systems, IGRF and field line tracing"
+  category: fields
+  regions: [magnetosphere, itm]
 
 - name: PlanetaryMagneticFields.jl
   api: https://juliaspacephysics.github.io/PlanetaryMagneticFields.jl
   github: https://github.com/JuliaSpacePhysics/PlanetaryMagneticFields.jl
-  description: A unified framework for planetary magnetic field modeling
-  category: main
+  description: "Internal magnetic fields of Mercury, Earth, Mars, Jupiter, Saturn, Uranus, Neptune and Ganymede"
+  category: fields
+  regions: [planets]
 
 - name: TestParticle.jl
   api: "https://henry2004y.github.io/TestParticle.jl/"
   github: https://github.com/henry2004y/TestParticle.jl
   description: Test particle tracing in electromagnetic field
-  category: main
+  category: simulation
 
 - name: SpaceWeather.jl
   api: https://juliaspacephysics.github.io/SpaceWeather.jl/dev/
   github: https://github.com/JuliaSpacePhysics/SpaceWeather.jl
   description: Easy access to space weather indices and data
-  category: helio
+  category: data
+  regions: [helio, magnetosphere]
 
 - name: SolarEnergeticParticle.jl
   api: "https://juliaspacephysics.github.io/SolarEnergeticParticle.jl/dev/"
   github: https://github.com/JuliaSpacePhysics/SolarEnergeticParticle.jl
   description: Load and analyze in-situ measurements of Solar Energetic Particles (SEP)
-  category: helio
+  category: analysis
+  regions: [helio]
 
 - name: GeoAACGM.jl
   api: https://juliaspacephysics.github.io/GeoAACGM.jl
   github: https://github.com/JuliaSpacePhysics/GeoAACGM.jl
   description: Altitude-Adjusted Corrected Geomagnetic (AACGM) coordinate system
-  category: itm
+  category: fields
+  regions: [itm]
 
 - name: IRBEM.jl
   api: https://juliaspacephysics.github.io/IRBEM.jl
   github: https://github.com/JuliaSpacePhysics/IRBEM.jl
   description: Julia wrapper for the IRBEM (International Radiation Belt Environment Modeling)
-  category: magnetosphere
+  category: fields
+  regions: [magnetosphere]
 
 - name: TsyganenkoModels.jl
   api: "https://juliaspacephysics.github.io/TsyganenkoModels.jl/dev/"
   github: https://github.com/JuliaSpacePhysics/TsyganenkoModels.jl
-  description: Modeling of Earth's Magnetosphere Using Spacecraft Magnetometer Data
-  category: magnetosphere
+  description: "Empirical models of Earth's magnetospheric field: T89, T96, T01, TS04 and TA16"
+  category: fields
+  regions: [magnetosphere]
 
 - name: CDFDatasets.jl
   api: "https://juliaspacephysics.github.io/CDFDatasets.jl/dev/"
@@ -99,6 +106,7 @@
   github: https://github.com/JuliaSpacePhysics/Madrigal.jl
   description: Access and load data from the Madrigal database
   category: data
+  regions: [itm]
 
 - name: PySPEDAS.jl
   api: ""
@@ -110,7 +118,8 @@
   api: "https://juliaspacephysics.github.io/SunPy.jl/dev/"
   github: https://github.com/JuliaSpacePhysics/SunPy.jl
   description: A Julia wrapper around [sunpy](https://sunpy.org/)
-  category: [helio, data]
+  category: data
+  regions: [helio]
 
 - name: VelocityDistributionFunctions.jl
   api: "https://juliaspacephysics.github.io/VelocityDistributionFunctions.jl"
@@ -165,18 +174,21 @@
   github: https://github.com/JuliaSpacePhysics/ELFINData.jl
   description: Electron Losses and Fields Investigation ([Wikipedia](https://en.wikipedia.org/wiki/ELFIN))
   category: mission
+  regions: [magnetosphere]
 
 - name: EISCATData.jl
   api: "https://juliaspacephysics.github.io/EISCATData.jl/dev/"
   github: https://github.com/JuliaSpacePhysics/EISCATData.jl
   description: Access and process EISCAT incoherent scatter radar data ([Wikipedia](https://en.wikipedia.org/wiki/EISCAT))
   category: mission
+  regions: [itm]
 
 - name: DMSPData.jl
   api: "https://juliaspacephysics.github.io/DMSPData.jl/dev/"
   github: https://github.com/JuliaSpacePhysics/DMSPData.jl
   description: Access and process Defense Meteorological Satellite Program data ([Wikipedia](https://en.wikipedia.org/wiki/Defense_Meteorological_Satellite_Program))
   category: mission
+  regions: [itm]
 
 - name: MHDFlows/MHDFlows.jl
   api:
@@ -195,3 +207,17 @@
   github: https://github.com/JuliaVlasov/ParticleInCell.jl
   description: Particle In Cell code in Julia
   category: simulation
+
+- name: SSCWeb.jl
+  api: ""
+  github: https://github.com/JuliaSpacePhysics/SSCWeb.jl
+  description: Spacecraft positions and geospace regions from NASA's Satellite Situation Center
+  category: data
+  regions: [magnetosphere]
+
+- name: GOESData.jl
+  api: https://juliaspacephysics.github.io/GOESData.jl/dev/
+  github: https://github.com/JuliaSpacePhysics/GOESData.jl
+  description: Solar X-rays, energetic particles, magnetic field and flare reports from the GOES satellites
+  category: mission
+  regions: [helio, magnetosphere]

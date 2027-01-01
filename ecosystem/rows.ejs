@@ -1,0 +1,7 @@
+```{=html}
+<ul class="rows">
+<% for (const item of items) { %>
+<li data-regions="<%- (item.regions || []).join(' ') %>"><span class="name"><a href="<%- item.api || item.github %>"><%- item.name %></a></span><div class="what"><%= item.description.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>') %></div><span class="more"><% if (item.api) { %><a href="<%- item.github %>">source</a><% } %></span></li>
+<% } %>
+</ul>
+```

@@ -1,5 +1,7 @@
 project:
   type: website
+  resources:
+    - assets/fonts
 
 website:
   title: "JuliaSpacePhysics"
@@ -10,8 +12,6 @@ website:
     logo: assets/logo.svg
     logo-alt: "JuliaSpacePhysics logo"
     left:
-      - href: index.qmd
-        text: Home
       - text: Ecosystem
         href: ecosystem/
       - text: Tutorials
@@ -31,10 +31,10 @@ format:
   html:
     theme:
       - cosmo
-      - brand
+      - assets/theme/site.scss
+    css: assets/theme/files.css
     code-fold: true
     code-tools: true
-    css: styles.css
     toc: true
     include-in-header:
       - text: |

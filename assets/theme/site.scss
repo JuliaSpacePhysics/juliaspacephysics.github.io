@@ -1,0 +1,37 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: "IBM Plex Sans", system-ui, sans-serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+$headings-font-weight: 500;
+$headings-line-height: 1.15;
+$font-size-root: 17px;
+$line-height-base: 1.6;
+$body-color: #1a2026;
+$link-color: #2f4fb8;          // logo blue, darkened to 7:1 on white
+$primary: #2f4fb8;
+$border-radius: 2px;
+$code-color: #1a2026;
+$code-bg: #f2f4f6;
+$code-block-bg: #f5f7f9;
+$code-block-border-left: false;
+$navbar-bg: #ffffff;
+$navbar-fg: #1a2026;
+$navbar-hl: #2f4fb8;
+$toc-color: #2f4fb8;
+$toc-font-size: 0.85rem;
+$callout-border-width: 2px;
+$grid-body-width: 860px;
+$table-border-color: #dfe4e8;
+
+/*-- scss:rules --*/
+
+// ---- reading pages
+
+a { text-underline-offset: 0.2em; }
+.navbar { border-bottom: 1px solid #e3e7ea; }
+.navbar-brand > img { height: 30px; max-height: 30px; } // the logo has no intrinsic size
+.navbar-title { font-weight: 500; }
+#title-block-header .title { font-weight: 300; font-size: clamp(2rem, 4.5vw, 3.1rem); letter-spacing: -0.015em; text-wrap: balance; }
+#title-block-header .subtitle { color: #56616b; font-size: 1.15rem; }
+h2, .h2 { border-bottom: 0; margin-top: 2.6rem; }
+div.sourceCode { border: 0; }
+.cell-output pre { color: #56616b; }

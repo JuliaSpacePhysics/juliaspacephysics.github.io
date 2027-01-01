@@ -1,5 +1,33 @@
 [
   {
+    "objectID": "tutorials/coord_comparison/index.html",
+    "href": "tutorials/coord_comparison/index.html",
+    "title": "Coordinate transformations and field line tracing",
+    "section": "",
+    "text": "GeoCotrans.jl is a native Julia implementation of geocentric coordinate transformations and IGRF field line tracing. Here we check it against IRBEM.jl (Fortran) and PySPEDAS (Python), and benchmark the three.\nCode\nusing GeoCotrans, IRBEM\nusing PySPEDAS, PySPEDAS.PythonCall\nusing DimensionalData, Dates, Chairmarks, Test\nusing OrdinaryDiffEqTsit5\n\nirbem_cotrans(pos, in, out) = coord_trans(in, out, collect(dims(pos, Ti)), parent(pos)')'\nTHEMIS-A positions from the PySPEDAS test cases:\nCode\n@py import pyspedas.cotrans_tools.tests.test_cotrans: CotransTestCases\nCotransTestCases().test_cotrans()\n\npyspedas.projects.themis.state([\"2010-02-25/00:00:00\", \"2010-02-25/23:59:59\"], probe = \"a\", time_clip = true)\ntha_pos = set(DimArray(PySPEDAS.get_data(\"tha_pos\")), Dim{:time} =&gt; Ti)\ntha_pos_gse = set(DimArray(PySPEDAS.get_data(\"tha_pos_gse\")), Dim{:time} =&gt; Ti)\npyimport(\"logging\").getLogger().setLevel(\"WARNING\")"
+  },
+  {
+    "objectID": "tutorials/coord_comparison/index.html#agreement",
+    "href": "tutorials/coord_comparison/index.html#agreement",
+    "title": "Coordinate transformations and field line tracing",
+    "section": "Agreement",
+    "text": "Agreement\n\n\nCode\njl = gei2geo(tha_pos)\npy = PySPEDAS.get_data(\"tha_pos_new_geo\")\n@test jl ≈ parent(py)\n@test jl ≈ irbem_cotrans(tha_pos, \"GEI\", \"GEO\")\n\n\n\nTest Passed\n\n\n\n\n\nCode\njl = gei2gsm(tha_pos)\npyspedas.cotrans(\"tha_pos\", \"tha_pos_new_gsm\", coord_in = \"GEI\", coord_out = \"GSM\")\n@test jl ≈ parent(PySPEDAS.get_data(\"tha_pos_new_gsm\")) rtol = 1e-5\n@test jl ≈ irbem_cotrans(tha_pos, \"GEI\", \"GSM\") rtol = 1e-3\n\n\n\nTest Passed\n\n\n\n\n\nCode\njl = gse2gsm(tha_pos_gse)\npyspedas.cotrans(\"tha_pos_gse\", \"tha_pos_new_gsm\", coord_in = \"GSE\", coord_out = \"GSM\")\n@test jl ≈ parent(PySPEDAS.get_data(\"tha_pos_new_gsm\")) rtol = 1e-5\n@test jl ≈ irbem_cotrans(tha_pos_gse, \"GSE\", \"GSM\") rtol = 1e-3\n\n\n\nTest Passed"
+  },
+  {
+    "objectID": "tutorials/coord_comparison/index.html#benchmark",
+    "href": "tutorials/coord_comparison/index.html#benchmark",
+    "title": "Coordinate transformations and field line tracing",
+    "section": "Benchmark",
+    "text": "Benchmark\nGeoCotrans, IRBEM, PySPEDAS:\n\n\nCode\n@b gei2geo($tha_pos), irbem_cotrans($tha_pos, \"GEI\", \"GEO\"), pyspedas.cotrans(\"tha_pos\", \"tha_pos_new_geo\", coord_in = \"GEI\", coord_out = \"GEO\")\n\n\n(17.583 μs (7 allocs: 48.797 KiB), 964.042 μs (32 allocs: 132.875 KiB), 1.133 ms (16 allocs: 336 bytes))\n\n\n\n\nCode\n@b gei2gsm($tha_pos), irbem_cotrans($tha_pos, \"GEI\", \"GSM\"), pyspedas.cotrans(\"tha_pos\", \"tha_pos_new_gsm\", coord_in = \"GEI\", coord_out = \"GSM\")\n\n\n(116.083 μs (7 allocs: 48.797 KiB), 1.870 ms (32 allocs: 132.875 KiB), 3.395 ms (16 allocs: 336 bytes))\n\n\n\n\nCode\n@b gse2gsm($tha_pos_gse), irbem_cotrans($tha_pos_gse, \"GSE\", \"GSM\"), pyspedas.cotrans(\"tha_pos_gse\", \"tha_pos_new_gsm\", coord_in = \"GSE\", coord_out = \"GSM\")\n\n\n(105.708 μs (7 allocs: 48.797 KiB), 1.905 ms (32 allocs: 132.875 KiB), 2.388 ms (16 allocs: 336 bytes))"
+  },
+  {
+    "objectID": "tutorials/coord_comparison/index.html#field-line-tracing-and-magnetic-equator",
+    "href": "tutorials/coord_comparison/index.html#field-line-tracing-and-magnetic-equator",
+    "title": "Coordinate transformations and field line tracing",
+    "section": "Field line tracing and magnetic equator",
+    "text": "Field line tracing and magnetic equator\nGeoCotrans.find_magequator traces the field line through a point and locates the |B| minimum, like IRBEM’s find_magequator with IGRF only (kext = 0).\n\n\nCode\nt = DateTime(2020, 1, 1)\npos = GEO(3.0, 0.5, 1.2)\njl_eq = GeoCotrans.find_magequator(pos, t, Tsit5())\nir_eq = IRBEM.find_magequator(t, pos; kext = 0)\n@test jl_eq.pos ≈ ir_eq.XGEO rtol = 1e-3\n@test jl_eq.Bmin ≈ ir_eq.Bmin rtol = 1e-3\n\n\n\nTest Passed\n\n\n\n\n\nCode\n@b GeoCotrans.find_magequator($pos, $t, Tsit5()), IRBEM.find_magequator($t, $pos; kext = 0)\n\n\n(17.333 μs (72 allocs: 4.906 KiB), 85.542 μs (54 allocs: 2.250 KiB))\n\n\nTracing the whole field line:\n\n\nCode\n@b trace($pos, $t, Tsit5()), IRBEM.trace_field_line($t, $pos; kext = 0)\n\n\n(11.958 μs (68 allocs: 7.094 KiB), 1.181 ms (71 allocs: 117.672 KiB))"
+  },
+  {
     "objectID": "tutorials/cdf/index.html",
     "href": "tutorials/cdf/index.html",
     "title": "CDF reader benchmarks",
@@ -70,83 +98,6 @@
     "text": "Reproducibility\n\n\n\n\n\n\nNoteThis tutorial was built using these direct dependencies\n\n\n\n\n\n\n\nCode\nusing Pkg\nPkg.status()\n\n\n\nStatus `~/src/juliaspacephysics.github.io/tutorials/cdf/Project.toml`\n  [cbdf2221] AlgebraOfGraphics v0.11.8\n  [13f3f980] CairoMakie v0.15.6\n  [0ca39b1e] Chairmarks v1.3.1\n  [a9737db6] CommonDataFormat v0.1.6 `~/.julia/dev/CommonDataFormat`\n  [a93c6f00] DataFrames v1.8.1\n  [6099a3de] PythonCall v0.9.28\n\n\n\n\n\n\n\n\n\n\n\n\n\nNoteMachine and Julia version information\n\n\n\n\n\n\n\nCode\nusing InteractiveUtils # hide\nversioninfo()\n\n\nJulia Version 1.12.1\nCommit ba1e628ee49 (2025-10-17 13:02 UTC)\nBuild Info:\n  Official https://julialang.org release\nPlatform Info:\n  OS: macOS (arm64-apple-darwin24.0.0)\n  CPU: 12 × Apple M2 Max\n  WORD_SIZE: 64\n  LLVM: libLLVM-18.1.7 (ORCJIT, apple-m2)\n  GC: Built with stock GC\nThreads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)\nEnvironment:\n  JULIA_PROJECT = @.\n  JULIA_LOAD_PATH = @:@stdlib"
   },
   {
-    "objectID": "tutorials/index.html",
-    "href": "tutorials/index.html",
-    "title": "Tutorials",
-    "section": "",
-    "text": "We are gradually developing tutorials for the JuliaSpacePhysics ecosystem."
-  },
-  {
-    "objectID": "tutorials/index.html#additional-tutorials",
-    "href": "tutorials/index.html#additional-tutorials",
-    "title": "Tutorials",
-    "section": "Additional Tutorials",
-    "text": "Additional Tutorials\n\nLoading data from a variety of sources\nSpeasy example: flexible layout and interactive tplot\nMMS observations of electron-scale measurements of magnetic reconnection\nCDF reader benchmarks\nCoordinate transformations and field line tracing: GeoCotrans.jl vs IRBEM and PySPEDAS\nSOHO Velocity Dispersion Analysis (VDA) analysis\nInteractive Space Physics Visualization: pan and zoom WGLMakie plots in GitHub Codespaces"
-  },
-  {
-    "objectID": "tutorials/index.html#examples-in-the-wild",
-    "href": "tutorials/index.html#examples-in-the-wild",
-    "title": "Tutorials",
-    "section": "Examples in the wild",
-    "text": "Examples in the wild\n\nBlog post\nEPSS 261 - Data Analysis Methods in Space Physics : Comprehensive examples of using SPEDAS.jl in a graduate course (the start of SPEDAS.jl)"
-  },
-  {
-    "objectID": "tutorials/demo.html",
-    "href": "tutorials/demo.html",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "",
-    "text": "This tutorial provides a quick introduction to the JuliaSpacePhysics ecosystem, demonstrating how to load, analyze, and visualize space physics data using Julia."
-  },
-  {
-    "objectID": "tutorials/demo.html#what-is-juliaspacephysics",
-    "href": "tutorials/demo.html#what-is-juliaspacephysics",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "What is JuliaSpacePhysics?",
-    "text": "What is JuliaSpacePhysics?\nJuliaSpacePhysics is a collection of Julia packages for space physics research, providing tools for:\n\nData access: Loading data from CDAWeb, HAPI servers, Madrigal database, and other sources\nCoordinate transformations: Converting between GSE, GSM, SM, and other coordinate systems\nMagnetic field models: IGRF, Tsyganenko models, and planetary field models\nAnalysis: Plasma wave and instabilities analysis, velocity distribution analysis, minimum variance analysis, and more\n\n\n\nSetup: install the required packages\nusing Pkg\nPkg.add([\"CDAWeb\", \"CairoMakie\", \"SpacePhysicsMakie\"])"
-  },
-  {
-    "objectID": "tutorials/demo.html#loading-space-physics-data",
-    "href": "tutorials/demo.html#loading-space-physics-data",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "Loading Space Physics Data",
-    "text": "Loading Space Physics Data\nThe ecosystem provides multiple ways to access space physics data. Here we demonstrate using CDAWeb.jl to fetch data from NASA’s Coordinated Data Analysis Web.\nLet’s load ACE solar wind velocity data for a day in January 2024:\n\n\nCode\nusing CDAWeb\n\nt0 = \"2024-01-02\"\nt1 = \"2024-01-03\"\n\nace_velocity = get_data(\"AC_H0_SWE\", t0, t1)[\"V_GSE\"]\n\n\n\nV_GSE (3 × 1350)\n  Datatype:    Float32\n  Dimensions:  nothing × Epoch\n  Attributes:\n   FILLVAL              = Float32[-1.0f31]\n   FIELDNAM             = Solar Wind Velocity (GSE)\n   VALIDMAX             = Float32[0.0, 900.0, 900.0]\n   SCALEMAX             = Float32[0.0, 500.0, 500.0]\n   CATDESC              = Solar Wind Velocity in GSE coord., 3 components\n   AVG_TYPE             =  \n   VALIDMIN             = Float32[-1800.0, -900.0, -900.0]\n   DISPLAY_TYPE         = time_series\n   UNITS                = km/s\n   VAR_NOTES            = Solar Wind Velocity in GSE coord., 3 components\n   DEPEND_0             = Epoch\n   LABL_PTR_1           = StaticStrings.StaticString{8}[\"VX (GSE)\", \"VY (GSE)\", \"VZ (GSE)\"]\n   FORMAT               = f8.1\n   VAR_TYPE             = data\n   SCALEMIN             = Float32[-1200.0, -500.0, -500.0]\n   DICT_KEY             = velocity&gt;solar_wind_GSE\n\n\n\n\nWe can also load high-resolution OMNI data which provides solar wind parameters propagated to the Earth’s bow shock:\n\n\nCode\nomni_dataset = get_data(\"OMNI_HRO_1MIN\", t0, t1; clip=true)\nomni_pressure = omni_dataset[\"Pressure\"]\n\n\n\nView:  1441:2881\n Pressure  (44640)\n   Datatype:    Float32\n   Dimensions:  Epoch\n   Attributes:\n    FILLVAL              = Float32[99.99]\n    FIELDNAM             = Flow pressure\n    VALIDMAX             = Float32[100.0]\n    SCALEMAX             = Float32[100.0]\n    CATDESC              = Flow pressure (nPa)\n    VALIDMIN             = Float32[0.0]\n    DISPLAY_TYPE         = time_series\n    UNITS                = nPa\n    VAR_NOTES            = Derived parameters are obtained from the following equations. Flow pressure = (2*10**-6)*Np*Vp**2 nPa (Np in cm**-3, Vp in km/s, subscript p for proton) \n    DEPEND_0             = Epoch\n    BIN_LOCATION         = 0.0\n    FORMAT               = F5.2\n    VAR_TYPE             = data\n    SCALEMIN             = Float32[0.0]\n    LABLAXIS             = Flow pressure"
-  },
-  {
-    "objectID": "tutorials/demo.html#visualizing-the-data",
-    "href": "tutorials/demo.html#visualizing-the-data",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "Visualizing the Data",
-    "text": "Visualizing the Data\nSpacePhysicsMakie.jl provides the tplot function for creating publication-quality time-series plots:\n\nSingle Variable Plot\n\n\nCode\nusing SpacePhysicsMakie, CairoMakie\n\ntplot(ace_velocity, add_title=true)\n\n\n\n\n\n\n\nMulti-Panel Plot\nCombine multiple variables into a single figure with stacked panels:\n\n\nCode\ntplot((ace_velocity, omni_pressure), add_title=true)"
-  },
-  {
-    "objectID": "tutorials/demo.html#magnetic-field-models",
-    "href": "tutorials/demo.html#magnetic-field-models",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "Magnetic Field Models",
-    "text": "Magnetic Field Models\nThe ecosystem includes sophisticated magnetic field models for Earth and other planets. This section demonstrates how to use Tsyganenko models for Earth’s magnetosphere and planetary field models for other solar system bodies.\nFirst, install the required packages:\n\n\nCode\nusing Pkg\nPkg.add([\"PlanetaryMagneticFields\", \"TsyganenkoModels\", \"SpaceDataModel\", \"DimensionalData\", \"CDAWeb\", \"CairoMakie\", \"GeoMakie\", \"SpacePhysicsMakie\"])\n\n\n\n   Resolving package versions...\n     Project No packages added to or removed from `~/src/juliaspacephysics.github.io/Project.toml`\n    Manifest No packages added to or removed from `~/src/juliaspacephysics.github.io/Manifest.toml`\n\n\n\n\n\nEarth Magnetosphere: Tsyganenko Models\nLet’s fetch MMS1 spacecraft data, then calculate the magnetic field along the trajectory using the Tsyganenko-IGRF combined model TsyIGRF provided by TsyganenkoModels.jl:\n\n\nCode\nusing TsyganenkoModels\nusing CDAWeb, DimensionalData\nusing SpacePhysicsMakie, CairoMakie\nusing SpaceDataModel\n\ndataset = CDAWeb.get_data(\"MMS1_MEC_SRVY_L2_EPHT89Q\", \"2015-10-16\", \"2015-10-17\")\nr = dataset[\"mms1_mec_r_gsm\"] |&gt; DimArray\nv = dataset[\"mms1_mec_v_gsm\"] |&gt; DimArray\ntplot([r, v])\n\n\n\n\n\n\n\nCode\nmodel = TsyIGRF()\n\nBgsm = setmeta(\n    model(r; scale=1 / 6371.2),\n    \"LABLAXIS\" =&gt; \"mms1_mec_r_gsm_bt89\", \"UNITS\" =&gt; \"nT\", \"LABL_PTR_1\" =&gt; [\"Bx\", \"By\", \"Bz\"],\n)\ntplot([r, v, Bgsm])\n\n\n\n\n\n\n\nPlanetary Magnetic Fields\nThe PlanetaryMagneticFields.jl package provides models for magnetic fields of planets throughout the solar system. Here we visualize Jupiter’s magnetic field using the JRM09 model:\n\n\nCode\nusing PlanetaryMagneticFields\nusing GeoMakie\n\nmodel = JRM09() # Load Jupiter's JRM09 model\n\nplot_fieldmap(model;\n    r=1.0,\n    axis=(; title=\"Jupiter Radial Magnetic Field (JRM09)\"),\n)"
-  },
-  {
-    "objectID": "tutorials/demo.html#next-steps",
-    "href": "tutorials/demo.html#next-steps",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "Next Steps",
-    "text": "Next Steps\nThis tutorial covered the basics of loading and visualizing space physics data. To learn more:\n\nData Loading Tutorial: Comprehensive guide to data sources\nEcosystem: Browse all available packages"
-  },
-  {
-    "objectID": "tutorials/demo.html#environment-info",
-    "href": "tutorials/demo.html#environment-info",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "Environment Info",
-    "text": "Environment Info\n\n\nCode\nusing Pkg\nPkg.status()\nversioninfo()\n\n\n\nStatus `~/src/juliaspacephysics.github.io/Project.toml`\n  [950ff2a9] CDAWeb v0.2.0\n  [075ae62b] CDFDatasets v0.1.12 `~/.julia/dev/CDFDatasets`\n  [13f3f980] CairoMakie v0.15.8\n  [0703355e] DimensionalData v0.29.25\n  [db073c08] GeoMakie v0.7.16\n  [548c34cc] PlanetaryMagneticFields v0.1.1\n  [0b37b92c] SpaceDataModel v0.2.4\n  [0c28ffd8] SpacePhysicsMakie v0.2.4\n  [31d49243] TimeseriesUtilities v0.1.5\n  [14dfbe45] TsyganenkoModels v0.1.2\n  [1986cc42] Unitful v1.28.0\n  [276b4fcb] WGLMakie v0.13.8\nJulia Version 1.12.4\nCommit 01a2eadb047 (2026-01-06 16:56 UTC)\nBuild Info:\n  Official https://julialang.org release\nPlatform Info:\n  OS: macOS (arm64-apple-darwin24.0.0)\n  CPU: 12 × Apple M2 Max\n  WORD_SIZE: 64\n  LLVM: libLLVM-18.1.7 (ORCJIT, apple-m2)\n  GC: Built with stock GC\nThreads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)\nEnvironment:\n  JULIA_PROJECT = @.\n  JULIA_CONDAPKG_OPENSSL_VERSION = ignore\n  JULIA_NUM_THREADS = auto\n  JULIA_LOAD_PATH = @:@stdlib"
-  },
-  {
-    "objectID": "tutorials/demo.html#references",
-    "href": "tutorials/demo.html#references",
-    "title": "Getting Started with JuliaSpacePhysics",
-    "section": "References",
-    "text": "References\n\nJulia Language Colab Demo Notebook"
-  },
-  {
     "objectID": "tutorials/mms_e_mr/index.html",
     "href": "tutorials/mms_e_mr/index.html",
     "title": "MMS Science event",
@@ -194,20 +145,6 @@
     "title": "MMS Science event",
     "section": "Reproducibility",
     "text": "Reproducibility\n\n\n\n\n\n\nNoteThis tutorial was built using these direct dependencies\n\n\n\n\n\n\n\nCode\nusing Pkg\nPkg.status()\n\n\n\nStatus `~/src/JuliaSpacePhysics/juliaspacephysics.github.io/tutorials/mms_e_mr/Project.toml`\n  [950ff2a9] CDAWeb v0.3.3\n  [13f3f980] CairoMakie v0.15.16\n  [3930f61c] SPEDAS v0.4.0 `~/src/JuliaSpacePhysics/SPEDAS.jl`\n  [0b37b92c] SpaceDataModel v0.7.0\n  [0c28ffd8] SpacePhysicsMakie v0.4.2\n  [1986cc42] Unitful v1.29.0\n  [ade2ca70] Dates v1.11.0\n  [37e2e46d] LinearAlgebra v1.14.0\n\n\n\n\n\n\n\n\n\n\n\n\n\nNoteMachine and Julia version information\n\n\n\n\n\n\n\nCode\nusing InteractiveUtils # hide\nversioninfo()\n\n\nJulia Version 1.14.0-alpha1\nBuild Info:\n  Official https://julialang.org release\n  Commit 30593bd2a76 (2026-10-20 06:21 UTC)\n  GC: Built with stock GC\nPlatform Info:\n  OS: macOS (arm64-apple-darwin25.6.0)\n  CPU: 10 × Apple M5 (apple-m5)\n  WORD_SIZE: 64\n  LLVM: libLLVM-23.1.4 (ORCJIT, apple-m5)\nThreads: 1 default, 1 interactive, 1 GC (on 10 virtual cores)\nEnvironment:\n  JULIA_LOAD_PATH = @:@stdlib\n  JULIA_MAX_NUM_PRECOMPILE_FILES = 3\n  JULIA_APPS_JULIA_CMD = julia\n  JULIA_PROJECT = @."
-  },
-  {
-    "objectID": "tutorials/demo_interactive.html",
-    "href": "tutorials/demo_interactive.html",
-    "title": "Interactive Space Physics Visualization",
-    "section": "",
-    "text": "This tutorial demonstrates interactive visualization of space physics data using WebGL-powered plots. Unlike static plots, these visualizations allow you to pan, zoom, and explore your data directly."
-  },
-  {
-    "objectID": "tutorials/demo_interactive.html#interactive-time-series-plot",
-    "href": "tutorials/demo_interactive.html#interactive-time-series-plot",
-    "title": "Interactive Space Physics Visualization",
-    "section": "Interactive Time Series Plot",
-    "text": "Interactive Time Series Plot\nThis example loads OMNI solar wind data:\n\n\nCode\nusing CDAWeb\nusing WGLMakie, SpacePhysicsMakie\n\nt0 = \"2008-09-05T10:00:00\"\nt1 = \"2008-09-05T22:00:00\"\n# The `cda` string macro provides a convenient way to fetch multiple variables from CDAWeb in a single line.\ntvars = cda\"OMNI_HRO_1MIN/flow_speed, Pressure\"\nf, axs = tplot(tvars, t0, t1)\nf\n\n\n\n\n\nIn the codespace, try interacting with the plot:\n\nScroll to zoom in/out\nClick and drag to pan\nctrl+click to reset the view\n\n\n\n\n\n\n\nNote\n\n\n\nSee SpacePhysicsMakie.jl webpage for an example using Speasy.jl."
   },
   {
     "objectID": "tutorials/data_loading/index.html",
@@ -259,32 +196,95 @@
     "text": "Reproducibility\n\n\n\n\n\n\nNoteThis tutorial was built using these direct dependencies\n\n\n\n\n\n\n\nCode\nusing Pkg\nPkg.status()\n\n\n\nStatus `~/src/JuliaSpacePhysics/juliaspacephysics.github.io/tutorials/data_loading/Project.toml`\n  [950ff2a9] CDAWeb v0.3.3\n  [13f3f980] CairoMakie v0.15.16\n  [0ce0b37c] HAPIClient v0.3.3\n  [668d2cef] PySPEDAS v0.3.3\n  [0c28ffd8] SpacePhysicsMakie v0.4.2\n  [09b745ad] Speasy v0.6.2\n\n\n\n\n\n\n\n\n\n\n\n\n\nNoteMachine and Julia version information\n\n\n\n\n\n\n\nCode\nusing InteractiveUtils # hide\nversioninfo()\n\n\nJulia Version 1.14.0-alpha1\nBuild Info:\n  Official https://julialang.org release\n  Commit 30593bd2a76 (2026-10-20 06:21 UTC)\n  GC: Built with stock GC\nPlatform Info:\n  OS: macOS (arm64-apple-darwin25.6.0)\n  CPU: 10 × Apple M5 (apple-m5)\n  WORD_SIZE: 64\n  LLVM: libLLVM-23.1.4 (ORCJIT, apple-m5)\nThreads: 1 default, 1 interactive, 1 GC (on 10 virtual cores)\nEnvironment:\n  JULIA_LOAD_PATH = @:@stdlib\n  JULIA_MAX_NUM_PRECOMPILE_FILES = 3\n  JULIA_APPS_JULIA_CMD = julia\n  JULIA_PROJECT = @."
   },
   {
-    "objectID": "tutorials/coord_comparison/index.html",
-    "href": "tutorials/coord_comparison/index.html",
-    "title": "Coordinate transformations and field line tracing",
+    "objectID": "tutorials/index.html",
+    "href": "tutorials/index.html",
+    "title": "Tutorials",
     "section": "",
-    "text": "GeoCotrans.jl is a native Julia implementation of geocentric coordinate transformations and IGRF field line tracing. Here we check it against IRBEM.jl (Fortran) and PySPEDAS (Python), and benchmark the three.\nCode\nusing GeoCotrans, IRBEM\nusing PySPEDAS, PySPEDAS.PythonCall\nusing DimensionalData, Dates, Chairmarks, Test\nusing OrdinaryDiffEqTsit5\n\nirbem_cotrans(pos, in, out) = coord_trans(in, out, collect(dims(pos, Ti)), parent(pos)')'\nTHEMIS-A positions from the PySPEDAS test cases:\nCode\n@py import pyspedas.cotrans_tools.tests.test_cotrans: CotransTestCases\nCotransTestCases().test_cotrans()\n\npyspedas.projects.themis.state([\"2010-02-25/00:00:00\", \"2010-02-25/23:59:59\"], probe = \"a\", time_clip = true)\ntha_pos = set(DimArray(PySPEDAS.get_data(\"tha_pos\")), Dim{:time} =&gt; Ti)\ntha_pos_gse = set(DimArray(PySPEDAS.get_data(\"tha_pos_gse\")), Dim{:time} =&gt; Ti)\npyimport(\"logging\").getLogger().setLevel(\"WARNING\")"
+    "text": "We are gradually developing tutorials for the JuliaSpacePhysics ecosystem."
   },
   {
-    "objectID": "tutorials/coord_comparison/index.html#agreement",
-    "href": "tutorials/coord_comparison/index.html#agreement",
-    "title": "Coordinate transformations and field line tracing",
-    "section": "Agreement",
-    "text": "Agreement\n\n\nCode\njl = gei2geo(tha_pos)\npy = PySPEDAS.get_data(\"tha_pos_new_geo\")\n@test jl ≈ parent(py)\n@test jl ≈ irbem_cotrans(tha_pos, \"GEI\", \"GEO\")\n\n\n\nTest Passed\n\n\n\n\n\nCode\njl = gei2gsm(tha_pos)\npyspedas.cotrans(\"tha_pos\", \"tha_pos_new_gsm\", coord_in = \"GEI\", coord_out = \"GSM\")\n@test jl ≈ parent(PySPEDAS.get_data(\"tha_pos_new_gsm\")) rtol = 1e-5\n@test jl ≈ irbem_cotrans(tha_pos, \"GEI\", \"GSM\") rtol = 1e-3\n\n\n\nTest Passed\n\n\n\n\n\nCode\njl = gse2gsm(tha_pos_gse)\npyspedas.cotrans(\"tha_pos_gse\", \"tha_pos_new_gsm\", coord_in = \"GSE\", coord_out = \"GSM\")\n@test jl ≈ parent(PySPEDAS.get_data(\"tha_pos_new_gsm\")) rtol = 1e-5\n@test jl ≈ irbem_cotrans(tha_pos_gse, \"GSE\", \"GSM\") rtol = 1e-3\n\n\n\nTest Passed"
+    "objectID": "tutorials/index.html#additional-tutorials",
+    "href": "tutorials/index.html#additional-tutorials",
+    "title": "Tutorials",
+    "section": "Additional Tutorials",
+    "text": "Additional Tutorials\n\nLoading data from a variety of sources\nSpeasy example: flexible layout and interactive tplot\nMMS observations of electron-scale measurements of magnetic reconnection\nCDF reader benchmarks\nCoordinate transformations and field line tracing: GeoCotrans.jl vs IRBEM and PySPEDAS\nSOHO Velocity Dispersion Analysis (VDA) analysis\nInteractive Space Physics Visualization: pan and zoom WGLMakie plots in GitHub Codespaces"
   },
   {
-    "objectID": "tutorials/coord_comparison/index.html#benchmark",
-    "href": "tutorials/coord_comparison/index.html#benchmark",
-    "title": "Coordinate transformations and field line tracing",
-    "section": "Benchmark",
-    "text": "Benchmark\nGeoCotrans, IRBEM, PySPEDAS:\n\n\nCode\n@b gei2geo($tha_pos), irbem_cotrans($tha_pos, \"GEI\", \"GEO\"), pyspedas.cotrans(\"tha_pos\", \"tha_pos_new_geo\", coord_in = \"GEI\", coord_out = \"GEO\")\n\n\n(17.583 μs (7 allocs: 48.797 KiB), 964.042 μs (32 allocs: 132.875 KiB), 1.133 ms (16 allocs: 336 bytes))\n\n\n\n\nCode\n@b gei2gsm($tha_pos), irbem_cotrans($tha_pos, \"GEI\", \"GSM\"), pyspedas.cotrans(\"tha_pos\", \"tha_pos_new_gsm\", coord_in = \"GEI\", coord_out = \"GSM\")\n\n\n(116.083 μs (7 allocs: 48.797 KiB), 1.870 ms (32 allocs: 132.875 KiB), 3.395 ms (16 allocs: 336 bytes))\n\n\n\n\nCode\n@b gse2gsm($tha_pos_gse), irbem_cotrans($tha_pos_gse, \"GSE\", \"GSM\"), pyspedas.cotrans(\"tha_pos_gse\", \"tha_pos_new_gsm\", coord_in = \"GSE\", coord_out = \"GSM\")\n\n\n(105.708 μs (7 allocs: 48.797 KiB), 1.905 ms (32 allocs: 132.875 KiB), 2.388 ms (16 allocs: 336 bytes))"
+    "objectID": "tutorials/index.html#examples-in-the-wild",
+    "href": "tutorials/index.html#examples-in-the-wild",
+    "title": "Tutorials",
+    "section": "Examples in the wild",
+    "text": "Examples in the wild\n\nBlog post\nEPSS 261 - Data Analysis Methods in Space Physics : Comprehensive examples of using SPEDAS.jl in a graduate course (the start of SPEDAS.jl)"
   },
   {
-    "objectID": "tutorials/coord_comparison/index.html#field-line-tracing-and-magnetic-equator",
-    "href": "tutorials/coord_comparison/index.html#field-line-tracing-and-magnetic-equator",
-    "title": "Coordinate transformations and field line tracing",
-    "section": "Field line tracing and magnetic equator",
-    "text": "Field line tracing and magnetic equator\nGeoCotrans.find_magequator traces the field line through a point and locates the |B| minimum, like IRBEM’s find_magequator with IGRF only (kext = 0).\n\n\nCode\nt = DateTime(2020, 1, 1)\npos = GEO(3.0, 0.5, 1.2)\njl_eq = GeoCotrans.find_magequator(pos, t, Tsit5())\nir_eq = IRBEM.find_magequator(t, pos; kext = 0)\n@test jl_eq.pos ≈ ir_eq.XGEO rtol = 1e-3\n@test jl_eq.Bmin ≈ ir_eq.Bmin rtol = 1e-3\n\n\n\nTest Passed\n\n\n\n\n\nCode\n@b GeoCotrans.find_magequator($pos, $t, Tsit5()), IRBEM.find_magequator($t, $pos; kext = 0)\n\n\n(17.333 μs (72 allocs: 4.906 KiB), 85.542 μs (54 allocs: 2.250 KiB))\n\n\nTracing the whole field line:\n\n\nCode\n@b trace($pos, $t, Tsit5()), IRBEM.trace_field_line($t, $pos; kext = 0)\n\n\n(11.958 μs (68 allocs: 7.094 KiB), 1.181 ms (71 allocs: 117.672 KiB))"
+    "objectID": "tutorials/demo.html",
+    "href": "tutorials/demo.html",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "",
+    "text": "This tutorial provides a quick introduction to the JuliaSpacePhysics ecosystem, demonstrating how to load, analyze, and visualize space physics data using Julia."
+  },
+  {
+    "objectID": "tutorials/demo.html#what-is-juliaspacephysics",
+    "href": "tutorials/demo.html#what-is-juliaspacephysics",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "What is JuliaSpacePhysics?",
+    "text": "What is JuliaSpacePhysics?\nJuliaSpacePhysics is a collection of Julia packages for space physics research, providing tools for:\n\nData access: Loading data from CDAWeb, HAPI servers, Madrigal database, and other sources\nCoordinate transformations: Converting between GSE, GSM, SM, and other coordinate systems\nMagnetic field models: IGRF, Tsyganenko models, and planetary field models\nAnalysis: Plasma wave and instabilities analysis, velocity distribution analysis, minimum variance analysis, and more\n\n\n\nSetup: install the required packages\nusing Pkg\nPkg.add([\"CDAWeb\", \"CairoMakie\", \"SpacePhysicsMakie\"])"
+  },
+  {
+    "objectID": "tutorials/demo.html#loading-space-physics-data",
+    "href": "tutorials/demo.html#loading-space-physics-data",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "Loading Space Physics Data",
+    "text": "Loading Space Physics Data\nThe ecosystem provides multiple ways to access space physics data. Here we demonstrate using CDAWeb.jl to fetch data from NASA’s Coordinated Data Analysis Web.\nLet’s load ACE solar wind velocity data for a day in January 2024:\n\n\nCode\nusing CDAWeb\n\nt0 = \"2024-01-02\"\nt1 = \"2024-01-03\"\n\nace_velocity = getdata(cda\"AC_H0_SWE/V_GSE\", t0, t1)\n\n\n\nV_GSE (3 × 1350) dims=? × Epoch [Solar Wind Velocity in GSE coord., 3 components; km/s]\n\n\n\nWe can also load high-resolution OMNI data which provides solar wind parameters propagated to the Earth’s bow shock:\n\n\nCode\nomni_pressure = getdata(cda\"OMNI_HRO_1MIN/Pressure\", t0, t1)\n\n\n\nPressure (1440) dims=Epoch [Flow pressure (nPa); nPa]"
+  },
+  {
+    "objectID": "tutorials/demo.html#visualizing-the-data",
+    "href": "tutorials/demo.html#visualizing-the-data",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "Visualizing the Data",
+    "text": "Visualizing the Data\nSpacePhysicsMakie.jl provides the tplot function for creating publication-quality time-series plots:\n\nSingle Variable Plot\n\n\nCode\nusing SpacePhysicsMakie, CairoMakie\n\ntplot(ace_velocity, add_title=true)\n\n\n\n\n\n\n\nMulti-Panel Plot\nCombine multiple variables into a single figure with stacked panels:\n\n\nCode\ntplot((ace_velocity, omni_pressure), add_title=true)"
+  },
+  {
+    "objectID": "tutorials/demo.html#magnetic-field-models",
+    "href": "tutorials/demo.html#magnetic-field-models",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "Magnetic Field Models",
+    "text": "Magnetic Field Models\nThe ecosystem includes sophisticated magnetic field models for Earth and other planets. This section demonstrates how to use Tsyganenko models for Earth’s magnetosphere and planetary field models for other solar system bodies.\nFirst, install the required packages:\n\n\nCode\nusing Pkg\nPkg.add([\"PlanetaryMagneticFields\", \"TsyganenkoModels\", \"SpaceDataModel\", \"DimensionalData\", \"CDAWeb\", \"CairoMakie\", \"GeoMakie\", \"SpacePhysicsMakie\"])\n\n\n\n     Project No packages added to or removed from `~/src/JuliaSpacePhysics/juliaspacephysics.github.io/Project.toml`\n    Manifest No packages added to or removed from `~/src/JuliaSpacePhysics/juliaspacephysics.github.io/Manifest.toml`\n\n\n\n\n\nEarth Magnetosphere: Tsyganenko Models\nLet’s fetch MMS1 spacecraft data, then calculate the magnetic field along the trajectory by combining the external T89 model with the internal IGRF field, both provided by TsyganenkoModels.jl:\n\n\nCode\nusing TsyganenkoModels\nusing CDAWeb, DimensionalData\nusing SpacePhysicsMakie, CairoMakie\nusing SpaceDataModel\n\ndataset = getdata(cda\"MMS1_MEC_SRVY_L2_EPHT89Q\", \"2015-10-16\", \"2015-10-17\")\nr = dataset[\"mms1_mec_r_gsm\"] |&gt; DimArray\nv = dataset[\"mms1_mec_v_gsm\"] |&gt; DimArray\ntplot([r, v])\n\n\n\n\n\n\n\nCode\nmodel = T89(3) + IGRF()\n\nB = model(r ./ 6371.2; from=GSM)  # km → Earth radii\nBgsm = setmeta(\n    set(B, X =&gt; [\"Bx\", \"By\", \"Bz\"]),\n    \"LABLAXIS\" =&gt; \"mms1_mec_r_gsm_bt89\", \"UNITS\" =&gt; \"nT\",\n)\ntplot([r, v, Bgsm])\n\n\n\n\n\n\n\nPlanetary Magnetic Fields\nThe PlanetaryMagneticFields.jl package provides models for magnetic fields of planets throughout the solar system. Here we visualize Jupiter’s magnetic field using the JRM09 model:\n\n\nCode\nusing PlanetaryMagneticFields\nusing GeoMakie\n\nmodel = load_model(\"jrm09\") # Load Jupiter's JRM09 model\n\nplot_fieldmap(model;\n    r=1.0,\n    axis=(; title=\"Jupiter Radial Magnetic Field (JRM09)\"),\n)"
+  },
+  {
+    "objectID": "tutorials/demo.html#next-steps",
+    "href": "tutorials/demo.html#next-steps",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "Next Steps",
+    "text": "Next Steps\nThis tutorial covered the basics of loading and visualizing space physics data. To learn more:\n\nData Loading Tutorial: Comprehensive guide to data sources\nEcosystem: Browse all available packages"
+  },
+  {
+    "objectID": "tutorials/demo.html#environment-info",
+    "href": "tutorials/demo.html#environment-info",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "Environment Info",
+    "text": "Environment Info\n\n\nCode\nusing Pkg\nPkg.status()\nversioninfo()\n\n\n\nStatus `~/src/JuliaSpacePhysics/juliaspacephysics.github.io/Project.toml`\n  [950ff2a9] CDAWeb v0.3.5\n⌃ [075ae62b] CDFDatasets v0.5.1\n  [13f3f980] CairoMakie v0.15.17\n  [0703355e] DimensionalData v0.30.3\n  [db073c08] GeoMakie v0.7.18\n  [548c34cc] PlanetaryMagneticFields v0.3.0\n  [0b37b92c] SpaceDataModel v0.7.8\n  [0c28ffd8] SpacePhysicsMakie v0.4.2\n  [31d49243] TimeseriesUtilities v0.4.2\n  [14dfbe45] TsyganenkoModels v0.2.0\n  [1986cc42] Unitful v1.30.1\n  [276b4fcb] WGLMakie v0.13.17\nInfo Packages marked with ⌃ have new versions available. Use `status --outdated` to see which of them an update upgrades and what holds the others back.\nJulia Version 1.14.0-rc2+opt\nBuild Info:\n  Official https://julialang.org release\n  Commit ca0c5c992f9 (2026-12-27 11:39 UTC)\n  GC: Built with stock GC\nPlatform Info:\n  OS: macOS (arm64-apple-darwin25.6.0)\n  CPU: 10 × Apple M5 (apple-m5)\n  WORD_SIZE: 64\n  LLVM: libLLVM-23.1.4 (ORCJIT, apple-m5)\nThreads: 1 default, 1 interactive, 1 GC (on 10 virtual cores)\nEnvironment:\n  JULIA_LOAD_PATH = @:@stdlib\n  JULIA_MAX_NUM_PRECOMPILE_FILES = 3\n  JULIA_APPS_JULIA_CMD = julia\n  JULIA_PROJECT = @."
+  },
+  {
+    "objectID": "tutorials/demo.html#references",
+    "href": "tutorials/demo.html#references",
+    "title": "Getting Started with JuliaSpacePhysics",
+    "section": "References",
+    "text": "References\n\nJulia Language Colab Demo Notebook"
+  },
+  {
+    "objectID": "tutorials/demo_interactive.html",
+    "href": "tutorials/demo_interactive.html",
+    "title": "Interactive Space Physics Visualization",
+    "section": "",
+    "text": "This tutorial demonstrates interactive visualization of space physics data using WebGL-powered plots. Unlike static plots, these visualizations allow you to pan, zoom, and explore your data directly."
+  },
+  {
+    "objectID": "tutorials/demo_interactive.html#interactive-time-series-plot",
+    "href": "tutorials/demo_interactive.html#interactive-time-series-plot",
+    "title": "Interactive Space Physics Visualization",
+    "section": "Interactive Time Series Plot",
+    "text": "Interactive Time Series Plot\nThis example loads OMNI solar wind data:\n\n\nCode\nusing CDAWeb\nusing WGLMakie, SpacePhysicsMakie\n\nt0 = \"2008-09-05T10:00:00\"\nt1 = \"2008-09-05T22:00:00\"\n# The `cda` string macro provides a convenient way to fetch multiple variables from CDAWeb in a single line.\ntvars = cda\"OMNI_HRO_1MIN/flow_speed, Pressure\"\nf, axs = tplot(tvars, t0, t1)\nf\n\n\n\n\n\nIn the codespace, try interacting with the plot:\n\nScroll to zoom in/out\nClick and drag to pan\nctrl+click to reset the view\n\n\n\n\n\n\n\nNote\n\n\n\nSee SpacePhysicsMakie.jl webpage for an example using Speasy.jl."
   },
   {
     "objectID": "index.html",

@@ -1,14 +1,9 @@
 ---
 title: "Getting Started with JuliaSpacePhysics"
 subtitle: "A quick tour of the ecosystem"
-format:
-  html: default
-  ipynb: default
 ---
 
 This tutorial provides a quick introduction to the JuliaSpacePhysics ecosystem, demonstrating how to load, analyze, and visualize space physics data using Julia.
-
-<a href="https://colab.research.google.com/github/JuliaSpacePhysics/juliaspacephysics.github.io/blob/gh-pages/tutorials/demo.ipynb" target="_parent"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
 
 ## What is JuliaSpacePhysics?
 
@@ -19,11 +14,11 @@ JuliaSpacePhysics is a collection of Julia packages for space physics research, 
 - **Magnetic field models**: IGRF, Tsyganenko models, and planetary field models
 - **Analysis**: Plasma wave and instabilities analysis, velocity distribution analysis, minimum variance analysis, and more
 
-```{julia}
-#| code-summary: "Setup: install the required packages"
-#| output: false
+To follow along, install the packages used on this page:
+
+```julia
 using Pkg
-Pkg.add(["CDAWeb", "CairoMakie", "SpacePhysicsMakie"])
+Pkg.add(["CDAWeb", "CairoMakie", "DimensionalData", "GeoMakie", "PlanetaryMagneticFields", "SpaceDataModel", "SpacePhysicsMakie", "TsyganenkoModels"])
 ```
 
 ## Loading Space Physics Data
@@ -70,13 +65,6 @@ tplot((ace_velocity, omni_pressure), add_title=true)
 ## Magnetic Field Models
 
 The ecosystem includes sophisticated magnetic field models for Earth and other planets. This section demonstrates how to use Tsyganenko models for Earth's magnetosphere and planetary field models for other solar system bodies.
-
-First, install the required packages:
-
-```{julia}
-using Pkg
-Pkg.add(["PlanetaryMagneticFields", "TsyganenkoModels", "SpaceDataModel", "DimensionalData", "CDAWeb", "CairoMakie", "GeoMakie", "SpacePhysicsMakie"])
-```
 
 ### Earth Magnetosphere: Tsyganenko Models
 
@@ -125,8 +113,9 @@ plot_fieldmap(model;
 
 This tutorial covered the basics of loading and visualizing space physics data. To learn more:
 
-- **[Data Loading Tutorial](https://juliaspacephysics.github.io/tutorials/data_loading/)**: Comprehensive guide to data sources
-- **[Ecosystem](https://juliaspacephysics.github.io/ecosystem/)**: Browse all available packages
+- [Loading data from many sources](data_loading/index.qmd)
+- [All tutorials](index.qmd), including the ones that draw the front page
+- [All packages](../ecosystem/index.qmd)
 
 ## Environment Info
 
@@ -135,8 +124,3 @@ using Pkg
 Pkg.status()
 versioninfo()
 ```
-
-
-## References
-
-- [Julia Language Colab Demo Notebook](https://colab.research.google.com/github/coatless-r-n-d/colab-notes/blob/main/10a-julia-colab-demo.ipynb)

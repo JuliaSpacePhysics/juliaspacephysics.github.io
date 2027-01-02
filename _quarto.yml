@@ -30,7 +30,6 @@ format:
       - cosmo
       - assets/theme/site.scss
     css: assets/theme/files.css
-    code-fold: true
     code-tools: true
     toc: true
     include-in-header:

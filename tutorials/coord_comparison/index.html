@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-00a2f096e62f93002919f05ac4bebf62.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ef696140f72e955cc123ed2190f499f8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-63c130c0117f960d767a2378c60bed10.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -146,7 +146,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
     <a class="nav-link" href="../../ecosystem/"> 
-<span class="menu-text">Ecosystem</span></a>
+<span class="menu-text">Packages</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../tutorials/"> 
@@ -181,7 +181,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Coordinate transformations and field line tracing</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<div class="quarto-title-block"><div><h1 class="title">Coordinate transformations and field line tracing</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 <p class="subtitle lead">GeoCotrans.jl compared with IRBEM and PySPEDAS</p>
 </div>
 
@@ -214,20 +214,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div id="2" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">GeoCotrans</span>, <span class="bu">IRBEM</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">PySPEDAS</span>, <span class="bu">PySPEDAS.PythonCall</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DimensionalData</span>, <span class="bu">Dates</span>, <span class="bu">Chairmarks</span>, <span class="bu">Test</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">OrdinaryDiffEqTsit5</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">irbem_cotrans</span>(pos, <span class="kw">in</span>, out) <span class="op">=</span> <span class="fu">coord_trans</span>(<span class="kw">in</span>, out, <span class="fu">collect</span>(<span class="fu">dims</span>(pos, Ti)), <span class="fu">parent</span>(pos)<span class="ch">')'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 </div>
 <p>THEMIS-A positions from the <a href="https://github.com/spedas/pyspedas/blob/master/pyspedas/cotrans_tools/tests/test_cotrans.py">PySPEDAS test cases</a>:</p>
 <div id="4" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@py</span> <span class="im">import</span> <span class="bu">pyspedas.cotrans_tools.tests.test_cotrans</span>: CotransTestCases</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">CotransTestCases</span>().<span class="fu">test_cotrans</span>()</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -235,18 +230,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>tha_pos <span class="op">=</span> <span class="fu">set</span>(<span class="fu">DimArray</span>(PySPEDAS.<span class="fu">get_data</span>(<span class="st">"tha_pos"</span>)), Dim{<span class="op">:</span>time} <span class="op">=&gt;</span> Ti)</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>tha_pos_gse <span class="op">=</span> <span class="fu">set</span>(<span class="fu">DimArray</span>(PySPEDAS.<span class="fu">get_data</span>(<span class="st">"tha_pos_gse"</span>)), Dim{<span class="op">:</span>time} <span class="op">=&gt;</span> Ti)</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">pyimport</span>(<span class="st">"logging"</span>).<span class="fu">getLogger</span>().<span class="fu">setLevel</span>(<span class="st">"WARNING"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 </div>
 <section id="agreement" class="level2">
 <h2 class="anchored" data-anchor-id="agreement">Agreement</h2>
 <div id="6" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>jl <span class="op">=</span> <span class="fu">gei2geo</span>(tha_pos)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>py <span class="op">=</span> PySPEDAS.<span class="fu">get_data</span>(<span class="st">"tha_pos_new_geo"</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl <span class="op">≈</span> <span class="fu">parent</span>(py)</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl <span class="op">≈</span> <span class="fu">irbem_cotrans</span>(tha_pos, <span class="st">"GEI"</span>, <span class="st">"GEO"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <div class="ansi-escaped-output">
 <pre><span class="ansi-green-fg ansi-bold">Test Passed</span></pre>
@@ -254,13 +245,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div id="8" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>jl <span class="op">=</span> <span class="fu">gei2gsm</span>(tha_pos)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pyspedas.<span class="fu">cotrans</span>(<span class="st">"tha_pos"</span>, <span class="st">"tha_pos_new_gsm"</span>, coord_in <span class="op">=</span> <span class="st">"GEI"</span>, coord_out <span class="op">=</span> <span class="st">"GSM"</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl <span class="op">≈</span> <span class="fu">parent</span>(PySPEDAS.<span class="fu">get_data</span>(<span class="st">"tha_pos_new_gsm"</span>)) rtol <span class="op">=</span> <span class="fl">1e-5</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl <span class="op">≈</span> <span class="fu">irbem_cotrans</span>(tha_pos, <span class="st">"GEI"</span>, <span class="st">"GSM"</span>) rtol <span class="op">=</span> <span class="fl">1e-3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <div class="ansi-escaped-output">
 <pre><span class="ansi-green-fg ansi-bold">Test Passed</span></pre>
@@ -268,13 +256,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div id="10" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>jl <span class="op">=</span> <span class="fu">gse2gsm</span>(tha_pos_gse)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pyspedas.<span class="fu">cotrans</span>(<span class="st">"tha_pos_gse"</span>, <span class="st">"tha_pos_new_gsm"</span>, coord_in <span class="op">=</span> <span class="st">"GSE"</span>, coord_out <span class="op">=</span> <span class="st">"GSM"</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl <span class="op">≈</span> <span class="fu">parent</span>(PySPEDAS.<span class="fu">get_data</span>(<span class="st">"tha_pos_new_gsm"</span>)) rtol <span class="op">=</span> <span class="fl">1e-5</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl <span class="op">≈</span> <span class="fu">irbem_cotrans</span>(tha_pos_gse, <span class="st">"GSE"</span>, <span class="st">"GSM"</span>) rtol <span class="op">=</span> <span class="fl">1e-3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <div class="ansi-escaped-output">
 <pre><span class="ansi-green-fg ansi-bold">Test Passed</span></pre>
@@ -286,28 +271,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="benchmark">Benchmark</h2>
 <p>GeoCotrans, IRBEM, PySPEDAS:</p>
 <div id="12" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@b</span> <span class="fu">gei2geo</span>(<span class="op">$</span>tha_pos), <span class="fu">irbem_cotrans</span>(<span class="op">$</span>tha_pos, <span class="st">"GEI"</span>, <span class="st">"GEO"</span>), pyspedas.<span class="fu">cotrans</span>(<span class="st">"tha_pos"</span>, <span class="st">"tha_pos_new_geo"</span>, coord_in <span class="op">=</span> <span class="st">"GEI"</span>, coord_out <span class="op">=</span> <span class="st">"GEO"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>(17.583 μs (7 allocs: 48.797 KiB), 964.042 μs (32 allocs: 132.875 KiB), 1.133 ms (16 allocs: 336 bytes))</code></pre>
 </div>
 </div>
 <div id="14" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@b</span> <span class="fu">gei2gsm</span>(<span class="op">$</span>tha_pos), <span class="fu">irbem_cotrans</span>(<span class="op">$</span>tha_pos, <span class="st">"GEI"</span>, <span class="st">"GSM"</span>), pyspedas.<span class="fu">cotrans</span>(<span class="st">"tha_pos"</span>, <span class="st">"tha_pos_new_gsm"</span>, coord_in <span class="op">=</span> <span class="st">"GEI"</span>, coord_out <span class="op">=</span> <span class="st">"GSM"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>(116.083 μs (7 allocs: 48.797 KiB), 1.870 ms (32 allocs: 132.875 KiB), 3.395 ms (16 allocs: 336 bytes))</code></pre>
 </div>
 </div>
 <div id="16" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@b</span> <span class="fu">gse2gsm</span>(<span class="op">$</span>tha_pos_gse), <span class="fu">irbem_cotrans</span>(<span class="op">$</span>tha_pos_gse, <span class="st">"GSE"</span>, <span class="st">"GSM"</span>), pyspedas.<span class="fu">cotrans</span>(<span class="st">"tha_pos_gse"</span>, <span class="st">"tha_pos_new_gsm"</span>, coord_in <span class="op">=</span> <span class="st">"GSE"</span>, coord_out <span class="op">=</span> <span class="st">"GSM"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>(105.708 μs (7 allocs: 48.797 KiB), 1.905 ms (32 allocs: 132.875 KiB), 2.388 ms (16 allocs: 336 bytes))</code></pre>
 </div>
@@ -317,15 +293,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="field-line-tracing-and-magnetic-equator">Field line tracing and magnetic equator</h2>
 <p><code>GeoCotrans.find_magequator</code> traces the field line through a point and locates the |B| minimum, like IRBEM’s <code>find_magequator</code> with IGRF only (<code>kext = 0</code>).</p>
 <div id="18" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> <span class="fu">DateTime</span>(<span class="fl">2020</span>, <span class="fl">1</span>, <span class="fl">1</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>pos <span class="op">=</span> <span class="fu">GEO</span>(<span class="fl">3.0</span>, <span class="fl">0.5</span>, <span class="fl">1.2</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>jl_eq <span class="op">=</span> GeoCotrans.<span class="fu">find_magequator</span>(pos, t, <span class="fu">Tsit5</span>())</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>ir_eq <span class="op">=</span> IRBEM.<span class="fu">find_magequator</span>(t, pos; kext <span class="op">=</span> <span class="fl">0</span>)</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl_eq.pos <span class="op">≈</span> ir_eq.XGEO rtol <span class="op">=</span> <span class="fl">1e-3</span></span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="pp">@test</span> jl_eq.Bmin <span class="op">≈</span> ir_eq.Bmin rtol <span class="op">=</span> <span class="fl">1e-3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <div class="ansi-escaped-output">
 <pre><span class="ansi-green-fg ansi-bold">Test Passed</span></pre>
@@ -333,20 +306,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div id="20" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@b</span> GeoCotrans.<span class="fu">find_magequator</span>(<span class="op">$</span>pos, <span class="op">$</span>t, <span class="fu">Tsit5</span>()), IRBEM.<span class="fu">find_magequator</span>(<span class="op">$</span>t, <span class="op">$</span>pos; kext <span class="op">=</span> <span class="fl">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>(17.333 μs (72 allocs: 4.906 KiB), 85.542 μs (54 allocs: 2.250 KiB))</code></pre>
 </div>
 </div>
 <p>Tracing the whole field line:</p>
 <div id="22" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@b</span> <span class="fu">trace</span>(<span class="op">$</span>pos, <span class="op">$</span>t, <span class="fu">Tsit5</span>()), IRBEM.<span class="fu">trace_field_line</span>(<span class="op">$</span>t, <span class="op">$</span>pos; kext <span class="op">=</span> <span class="fl">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>(11.958 μs (68 allocs: 7.094 KiB), 1.181 ms (71 allocs: 117.672 KiB))</code></pre>
 </div>

@@ -29,7 +29,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - uses: julia-actions/setup-julia@v2
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       # Tutorials with their own Project.toml run in that env; Manifests are gitignored.
       - name: Instantiate Julia environments
         env:

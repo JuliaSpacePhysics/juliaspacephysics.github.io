@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
       - uses: julia-actions/cache@v2
       # Tutorials with their own Project.toml run in that env; Manifests are gitignored.
       - name: Instantiate Julia environments

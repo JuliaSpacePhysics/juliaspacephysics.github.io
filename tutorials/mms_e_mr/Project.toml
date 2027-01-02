@@ -11,6 +11,8 @@ Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"
 [compat]
 CDAWeb = "0.3"
 CairoMakie = "0.15"
+Dates = "<0.0.1, 1"
+LinearAlgebra = "<0.0.1, 1"
 SPEDAS = "0.4"
 SpaceDataModel = "0.7"
 SpacePhysicsMakie = "0.4.2"

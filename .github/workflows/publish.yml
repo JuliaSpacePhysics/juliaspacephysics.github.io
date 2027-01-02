@@ -22,7 +22,7 @@ jobs:
       JULIA_CPU_TARGET: haswell
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - uses: julia-actions/setup-julia@v2
       - uses: julia-actions/cache@v2
